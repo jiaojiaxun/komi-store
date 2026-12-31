@@ -479,7 +479,6 @@ class HomeViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         loadJob?.cancel()
         loadMoreJob?.cancel()
     }

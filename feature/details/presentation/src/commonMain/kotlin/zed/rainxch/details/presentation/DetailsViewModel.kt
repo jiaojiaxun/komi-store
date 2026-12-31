@@ -2935,8 +2935,6 @@ class DetailsViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
-
         currentDownloadJob?.cancel()
 
         val packageKey = orchestratorKey()

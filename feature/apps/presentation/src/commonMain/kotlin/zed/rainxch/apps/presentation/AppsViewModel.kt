@@ -2504,8 +2504,6 @@ class AppsViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
-
         updateAllJob?.cancel()
         val packageNames = activeUpdates.keys.toList()
         activeUpdates.values.forEach { it.cancel() }

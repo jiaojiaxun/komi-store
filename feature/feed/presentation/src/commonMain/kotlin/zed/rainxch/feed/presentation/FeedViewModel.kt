@@ -433,7 +433,6 @@ class FeedViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         loadJob?.cancel()
         pageJob?.cancel()
     }

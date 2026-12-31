@@ -709,7 +709,6 @@ class AuthenticationViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         countdownJob?.cancel()
         pollingJob?.cancel()
     }

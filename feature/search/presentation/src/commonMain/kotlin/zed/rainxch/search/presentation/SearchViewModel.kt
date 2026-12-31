@@ -988,7 +988,6 @@ class SearchViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         currentSearchJob?.cancel()
     }
 }

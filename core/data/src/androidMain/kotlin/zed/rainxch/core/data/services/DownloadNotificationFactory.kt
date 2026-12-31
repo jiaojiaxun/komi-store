@@ -8,10 +8,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import java.util.Locale
 
 object DownloadNotificationFactory {
@@ -110,7 +110,7 @@ object DownloadNotificationFactory {
         val intent =
             Intent(context, DownloadCancelReceiver::class.java).apply {
                 this.action = action
-                data = Uri.parse("$uriScheme://$packageName")
+                data = "$uriScheme://$packageName".toUri()
                 setPackage(context.packageName)
                 putExtra(DownloadCancelReceiver.EXTRA_PACKAGE_NAME, packageName)
             }

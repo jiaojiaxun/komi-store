@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -232,7 +234,7 @@ internal fun ProgressiveMarkdown(
         return
     }
 
-    var renderedCount by remember(rawKey) { mutableStateOf(1) }
+    var renderedCount by remember(rawKey) { mutableIntStateOf(1) }
     LaunchedEffect(rawKey, isExpanded, chunks.size) {
         if (!isExpanded) return@LaunchedEffect
         while (renderedCount < chunks.size) {
@@ -242,7 +244,7 @@ internal fun ProgressiveMarkdown(
         }
     }
 
-    var lastReportedPx by remember(rawKey) { mutableStateOf(0f) }
+    var lastReportedPx by remember(rawKey) { mutableFloatStateOf(0f) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
