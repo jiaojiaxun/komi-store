@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   JAVA_VERSION: '21'
@@ -34,9 +34,24 @@ jobs:
       - name: Assemble
         run: ./gradlew :androidApp:assembleDebug --stacktrace
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: komi-store-description-translate-apk
           path: androidApp/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Publish APK to a rolling pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ls -lh androidApp/build/outputs/apk/debug/
+          tag=apk-description-translate
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release delete "$tag" --yes --cleanup-tag
+          fi
+          gh release create "$tag" --prerelease \
+            --title "Komi Store - description auto-translate (debug APK)" \
+            --notes "Built from feat/description-auto-translate. The details header's repository description now auto-translates through the same pipeline as the README and release notes (free keyless Google endpoint by default), with a tap-to-toggle label under it." \
+            androidApp/build/outputs/apk/debug/*.apk
