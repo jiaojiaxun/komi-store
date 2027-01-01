@@ -31,6 +31,9 @@ jobs:
       - name: Apply the description-translation patch
         run: python3 patches/apply_description_translate.py
 
+      - name: Apply the hardening patch
+        run: python3 patches/harden_description_translate.py
+
       - name: Assemble
         run: ./gradlew :androidApp:assembleDebug --stacktrace
 
@@ -53,5 +56,5 @@ jobs:
           fi
           gh release create "$tag" --prerelease \
             --title "Komi Store - description auto-translate (debug APK)" \
-            --notes "Built from feat/description-auto-translate. The details header's repository description now auto-translates through the same pipeline as the README and release notes (free keyless Google endpoint by default), with a tap-to-toggle label under it." \
+            --notes "Built from feat/description-auto-translate: the details header description auto-translates through the README/release-notes pipeline (free keyless Google endpoint by default), with a tap-to-toggle label. Hardening pass: source-language echoes are dropped and a language switch reaches the description too." \
             androidApp/build/outputs/apk/debug/*.apk
