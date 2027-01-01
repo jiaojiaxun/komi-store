@@ -29,16 +29,39 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Apply the description-translation patch
-        run: python3 patches/apply_description_translate.py
+        run: |
+          set -euo pipefail
+          python3 patches/apply_description_translate.py 2>&1 | tee -a ci.log
 
       - name: Apply the hardening patch
-        run: python3 patches/harden_description_translate.py
+        run: |
+          set -euo pipefail
+          python3 patches/harden_description_translate.py 2>&1 | tee -a ci.log
 
       - name: Apply the copy-download-link patch
-        run: python3 patches/patch_0002_copy_download_link.py
+        run: |
+          set -euo pipefail
+          python3 patches/patch_0002_copy_download_link.py 2>&1 | tee -a ci.log
 
       - name: Assemble
-        run: ./gradlew :androidApp:assembleDebug --stacktrace
+        run: |
+          set -euo pipefail
+          ./gradlew :androidApp:assembleDebug --stacktrace 2>&1 | tee -a ci.log
+
+      - name: Publish the build log when something breaks
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -f ci.log ] || echo "no log was produced" > ci.log
+          tail -400 ci.log > ci-tail.log
+          tag=ci-log
+          gh release delete "$tag" --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create "$tag" --prerelease \
+            --title "Latest failed build log" \
+            --notes "Tail of the last failed run; the full log stays in the run page." \
+            ci-tail.log
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
