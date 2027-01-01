@@ -55,12 +55,16 @@ jobs:
         run: |
           set -euo pipefail
           [ -f ci.log ] || echo "no log was produced" > ci.log
-          tail -400 ci.log > ci-tail.log
+          {
+            grep -nE "^(e|w): |FAILURE: |BUILD FAILED" ci.log || true
+            echo "--- last 80 lines ---"
+            tail -80 ci.log
+          } > ci-tail.log
           tag=ci-log
           gh release delete "$tag" --yes --cleanup-tag >/dev/null 2>&1 || true
           gh release create "$tag" --prerelease \
             --title "Latest failed build log" \
-            --notes "Tail of the last failed run; the full log stays in the run page." \
+            --notes "Diagnostics from the last failed run; the full log stays in the run page." \
             ci-tail.log
 
       - name: Upload APK artifact

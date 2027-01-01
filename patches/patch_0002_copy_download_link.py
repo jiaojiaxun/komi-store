@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """patch_0002 -- wire the copy-download-link button into the details install row.
 
-The button component itself is tracked in this branch (components/CopyDownloadLinkButton.kt). This
-script only performs the edits that must be textual because they sit inside large files: the install
-row, the import, and the two string resources.
+The button component is tracked in this branch (components/CopyDownloadLinkButton.kt). This script
+only performs the edits that must be textual because they sit inside large files: the install row,
+the import, and the two string resources.
+
+The row uses a non-null local for the asset: reading `state.primaryAsset?.downloadUrl` into a
+nullable and then testing it makes the compiler smart-cast the asset, so a later safe call becomes an
+unnecessary-safe-call warning -- and this project builds with -Werror.
 
 Idempotent: an edit already present is skipped, so a resumed or repeated run is harmless.
 """
@@ -14,32 +18,17 @@ import sys
 PRES = pathlib.Path("feature/details/presentation/src/commonMain/kotlin/zed/rainxch/details/presentation")
 RES = pathlib.Path("core/presentation/src/commonMain/composeResources")
 
-OLD_ROW = '''    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        SmartInstallButton('''
-
-NEW_ROW = '''    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        SmartInstallButton('''
-
-
 ANCHOR_ROW = '''                            modifier = Modifier.weight(1f),
                         )
                         if (canInspectApk) {'''
 
 INSERT_ROW = '''                            modifier = Modifier.weight(1f),
                         )
-                        val downloadUrl = state.primaryAsset?.downloadUrl
-                        if (!downloadUrl.isNullOrBlank()) {
+                        val primaryAsset = state.primaryAsset
+                        if (primaryAsset != null && primaryAsset.downloadUrl.isNotBlank()) {
                             CopyDownloadLinkButton(
-                                downloadUrl = downloadUrl,
-                                assetName = state.primaryAsset?.name.orEmpty(),
+                                downloadUrl = primaryAsset.downloadUrl,
+                                assetName = primaryAsset.name,
                             )
                         }
                         if (canInspectApk) {'''
